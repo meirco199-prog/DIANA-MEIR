@@ -1,0 +1,890 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>תזונה — דיאנה ומאיר</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;font-family:'Segoe UI',sans-serif;}
+body{background:#0F172A;color:#fff;min-height:100vh;direction:rtl;}
+button{cursor:pointer;font-family:inherit;}
+input,select{font-family:inherit;}
+.hidden{display:none!important;}
+#loginScreen{display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px;min-height:100vh;background:linear-gradient(135deg,#1e1b4b,#312e81);}
+.user-btn{width:100%;max-width:320px;border:none;border-radius:16px;padding:18px 20px;color:#fff;font-size:18px;font-weight:700;margin-bottom:14px;display:flex;align-items:center;gap:14px;box-shadow:0 4px 20px rgba(0,0,0,0.3);}
+.pin-box{background:#1E293B;border-radius:24px;padding:32px;width:100%;max-width:320px;text-align:center;}
+.pin-inputs{display:flex;gap:12px;justify-content:center;margin-bottom:16px;}
+.pin-inputs input{width:56px;height:64px;text-align:center;font-size:28px;font-weight:900;background:#0F172A;border:2px solid #334155;border-radius:14px;color:#fff;outline:none;}
+.setup-box{background:#1E293B;border-radius:24px;padding:24px;width:100%;max-width:380px;}
+.field{margin-bottom:12px;}
+.field label{display:block;color:#94A3B8;font-size:13px;margin-bottom:4px;}
+.field input,.field select{width:100%;background:#0F172A;border:1px solid #475569;border-radius:10px;padding:10px 12px;color:#fff;font-size:14px;}
+.app-header{padding:14px 16px;display:flex;justify-content:space-between;align-items:center;}
+.tabs{display:flex;background:#1E293B;border-bottom:1px solid #334155;}
+.tab-btn{flex:1;padding:11px 4px;background:none;border:none;color:#64748B;font-size:20px;border-bottom:3px solid transparent;}
+.tab-btn.active{color:var(--uc);border-bottom-color:var(--uc);}
+.card{background:#1E293B;border-radius:14px;padding:14px;margin-bottom:12px;}
+.prog-bar{height:7px;background:#334155;border-radius:99px;margin-top:8px;}
+.prog-fill{height:100%;border-radius:99px;transition:width 0.5s;}
+.meal-btn{display:flex;justify-content:space-between;align-items:center;width:100%;padding:9px 12px;background:#0F172A;border:2px solid #334155;border-radius:9px;color:#fff;font-size:13px;margin-bottom:5px;}
+.meal-btn.sel{border-color:var(--uc);background:rgba(0,0,0,0.2);}
+.food-row{display:flex;justify-content:space-between;align-items:center;padding:7px 10px;background:#0F172A;border-radius:7px;margin-bottom:3px;cursor:pointer;}
+.food-row:hover{background:#1E293B;}
+.entry-row{display:flex;justify-content:space-between;align-items:center;padding:6px 0;border-bottom:1px solid #334155;}
+.act-grid{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-bottom:10px;}
+.act-btn{padding:9px 6px;background:#0F172A;border:2px solid #334155;border-radius:10px;color:#fff;font-size:13px;}
+.act-btn.sel{border-color:var(--uc);background:rgba(0,0,0,0.2);font-weight:700;}
+.modal-bg{position:fixed;inset:0;background:rgba(0,0,0,0.75);z-index:100;display:flex;align-items:center;justify-content:center;padding:20px;}
+.modal-box{background:#1E293B;border-radius:24px;padding:28px;width:100%;max-width:340px;}
+#fw{position:fixed;inset:0;z-index:999;pointer-events:none;display:none;flex-direction:column;align-items:center;justify-content:center;background:rgba(0,0,0,0.6);}
+</style>
+</head>
+<body>
+
+<div id="fw" style="display:none;flex-direction:column;align-items:center;justify-content:center">
+  <div style="font-size:80px">🎉</div>
+  <div style="font-size:36px">⭐🌟✨🌟⭐</div>
+  <div style="font-size:20px;font-weight:900;color:#F97316;background:#1E293B;border:3px solid #F97316;border-radius:20px;padding:12px 24px;margin-top:12px;text-align:center;line-height:1.6">
+    כל הכבוד! 🏆<br>ירדת קילו!<br><span style="color:#34D399;font-size:28px">מגיע לך 10 ₪!</span>
+  </div>
+</div>
+
+<!-- LOGIN -->
+<div id="loginScreen">
+  <div style="font-size:72px;margin-bottom:8px">💑</div>
+  <h1 style="font-size:26px;font-weight:900;margin-bottom:4px">תזונה חכמה</h1>
+  <p style="color:#C4B5FD;font-size:14px;margin-bottom:32px">דיאנה ומאיר</p>
+  <div id="userBtns" style="width:100%;max-width:320px"></div>
+</div>
+
+<!-- PIN -->
+<div id="pinScreen" class="hidden" style="min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px;">
+  <div class="pin-box">
+    <div id="pinEmoji" style="font-size:60px;margin-bottom:8px"></div>
+    <div id="pinName" style="color:#fff;font-weight:800;font-size:22px;margin-bottom:4px"></div>
+    <div style="color:#94A3B8;font-size:14px;margin-bottom:24px">הכנס קוד PIN</div>
+    <div class="pin-inputs">
+      <input id="p0" type="password" maxlength="1" inputmode="numeric">
+      <input id="p1" type="password" maxlength="1" inputmode="numeric">
+      <input id="p2" type="password" maxlength="1" inputmode="numeric">
+      <input id="p3" type="password" maxlength="1" inputmode="numeric">
+    </div>
+    <div id="pinErr" style="color:#EF4444;font-size:14px;margin-bottom:8px;display:none">קוד שגוי ❌</div>
+    <button onclick="showLogin()" style="background:none;border:none;color:#64748B;font-size:14px;margin-top:8px">← חזור</button>
+  </div>
+</div>
+
+<!-- SETUP -->
+<div id="setupScreen" class="hidden" style="min-height:100vh;display:flex;align-items:center;justify-content:center;padding:16px;overflow-y:auto;">
+  <div class="setup-box">
+    <div id="setupEmoji" style="font-size:52px;text-align:center"></div>
+    <h2 id="setupTitle" style="text-align:center;margin-bottom:16px;font-size:20px;margin-top:8px"></h2>
+
+    <!-- תמונת פרופיל -->
+    <div style="text-align:center;margin-bottom:16px">
+      <div id="photoPreview" style="width:80px;height:80px;border-radius:50%;background:#334155;margin:0 auto 10px;display:flex;align-items:center;justify-content:center;overflow:hidden;border:3px dashed #64748B;font-size:32px">📷</div>
+      <label for="photoInput" style="display:inline-block;background:#1E293B;border:2px solid #475569;border-radius:10px;padding:9px 22px;color:#94A3B8;font-size:14px;cursor:pointer;font-weight:600">📁 בחר תמונה</label>
+      <input type="file" id="photoInput" accept="image/*" onchange="handlePhoto(event)" style="display:none">
+    </div>
+
+    <div class="field"><label>משקל נוכחי (ק"ג) *</label><input id="sWeight" type="number" placeholder="70"></div>
+    <div class="field"><label>גובה (ס"מ) *</label><input id="sHeight" type="number" placeholder="165"></div>
+    <div class="field"><label>יעד משקל (ק"ג)</label><input id="sTarget" type="number" placeholder="65"></div>
+    <div class="field"><label>רמת פעילות</label>
+      <select id="sAct">
+        <option value="1.2">לא פעיל</option>
+        <option value="1.4" selected>קצת פעיל</option>
+        <option value="1.6">פעיל 3x בשבוע</option>
+        <option value="1.8">פעיל מאוד</option>
+      </select>
+    </div>
+    <div class="field"><label>יעד קלוריות ידני (אופציונלי)</label><input id="sCalTarget" type="number" placeholder="למשל 1600 — ריק = חישוב אוטומטי"></div>
+    <div class="field"><label>PIN (4 ספרות) *</label><input id="sPin" type="password" inputmode="numeric" maxlength="4" placeholder="••••" style="letter-spacing:8px;font-size:20px"></div>
+    <div class="field"><label>אמת PIN *</label><input id="sPin2" type="password" inputmode="numeric" maxlength="4" placeholder="••••" style="letter-spacing:8px;font-size:20px"></div>
+    <div id="setupErr" style="color:#EF4444;font-size:13px;margin-bottom:10px;text-align:center;display:none"></div>
+    <button id="setupBtn" onclick="doSetup()" style="width:100%;border:none;border-radius:12px;padding:14px;color:#fff;font-size:16px;font-weight:700">בואו נתחיל! 🚀</button>
+  </div>
+</div>
+
+<!-- APP -->
+<div id="appScreen" class="hidden">
+  <div id="appHeader" class="app-header"></div>
+  <div class="tabs" id="tabBar"></div>
+  <div id="tabContent" style="padding:14px;padding-bottom:80px"></div>
+</div>
+
+<!-- FOOD QUANTITY MODAL -->
+<div id="foodModal" class="modal-bg hidden">
+  <div class="modal-box">
+    <div id="fmTitle" style="font-size:18px;font-weight:800;margin-bottom:4px;text-align:center"></div>
+    <div style="text-align:center;color:#94A3B8;font-size:12px;margin-bottom:12px">כמה אכלת?</div>
+    <div style="text-align:center;margin-bottom:12px">
+      <span style="font-size:42px;font-weight:900;color:var(--uc,#F97316)" id="fmCal">0</span>
+      <span style="color:#94A3B8;font-size:14px"> קל'</span>
+      <div style="font-size:12px;color:#64748B;margin-top:2px">לכל 100 גרם: <span id="fmPer100Display"></span> קל'</div>
+    </div>
+    <div style="margin-bottom:12px">
+      <div style="display:flex;justify-content:space-between;color:#94A3B8;font-size:11px;margin-bottom:4px">
+        <span>כמות:</span><span id="fmGrams" style="color:#fff;font-weight:700">100 ג'</span>
+      </div>
+      <input type="range" id="fmSlider" min="10" max="500" value="100" oninput="updateFoodModal()" style="width:100%;height:6px">
+      <div style="display:flex;justify-content:space-between;color:#475569;font-size:10px;margin-top:2px"><span>10ג'</span><span>500ג'</span></div>
+    </div>
+    <div style="display:flex;gap:8px;margin-top:8px">
+      <button onclick="document.getElementById('foodModal').classList.add('hidden')" style="flex:1;background:#334155;border:none;border-radius:12px;padding:12px;color:#fff;font-weight:700">ביטול</button>
+      <button id="fmAdd" style="flex:1;border:none;border-radius:12px;padding:12px;color:#fff;font-weight:700;font-size:14px" onclick="confirmFoodModal()">+ הוסף לארוחה</button>
+    </div>
+  </div>
+</div>
+
+<script>
+var FB = "https://adar-agam-default-rtdb.firebaseio.com";
+var GEMINI_KEY = "AIzaSyATcgWtBuquoAhweGch_xpJ38_zeso4Sbg";
+
+var UCFG = {
+  diana: {name:"דיאנה", emoji:"👩", color:"#EC4899", age:42, gender:"f", defH:165},
+  meir:  {name:"מאיר",  emoji:"👨", color:"#F97316", age:40, gender:"m", defH:175}
+};
+
+var MEALS = [
+  {id:"b",  label:"🌅 בוקר"},
+  {id:"ms", label:"🍎 נשנוש בוקר"},
+  {id:"l",  label:"☀️ צהריים"},
+  {id:"as", label:"🧃 נשנוש אחה\"צ"},
+  {id:"d",  label:"🌙 ערב"},
+  {id:"es", label:"🍫 נשנוש לילה"}
+];
+
+var ACTS = [
+  {id:"walk",label:"🚶 הליכה"},{id:"run",label:"🏃 ריצה"},
+  {id:"bike",label:"🚲 אופניים"},{id:"yoga",label:"🧘 יוגה"},
+  {id:"swim",label:"🏊 שחייה"},{id:"gym",label:"🏋️ כושר"},
+  {id:"danc",label:"💃 ריקוד"},{id:"foot",label:"⚽ כדורגל"}
+];
+
+var QFOODS = [
+  ["אבוקדו",160],["בננה",89],["תפוח",52],["אגס",58],["אבטיח",30],["ענבים",70],
+  ["תפוז",47],["קלמנטינה",35],["מנגו",60],["תות שדה",32],["אפרסק",39],
+  ["עגבנייה",18],["מלפפון",15],["גזר",41],["בצל",40],["פלפל",31],
+  ["ברוקולי",34],["כרובית",25],["תרד",23],["חסה",15],["קישוא",17],
+  ["תפוח אדמה",86],["בטטה",90],["תירס",108],["אפונה",81],["עדשים",116],
+  ["לחם לבן",75],["לחם מלא",65],["פיתה",165],["אורז לבן",130],["פסטה",131],
+  ["קינואה",120],["שיבולת שועל",185],["קורנפלקס",130],["לחמנייה",270],
+  ["ביצה מבושלת",155],["ביצה מטוגנת",185],["חביתה",154],
+  ["חזה עוף",165],["שניצל אפוי",190],["שניצל מטוגן",260],["עוף בתנור",215],
+  ["המבורגר",295],["קציצות",240],["סלמון",206],["טונה במים",116],["דג ים",140],
+  ["גבינה לבנה",98],["גבינה צהובה",75],["קוטג'",98],["יוגורט",59],["חלב",61],
+  ["לאבנה",170],["ריקוטה",130],["גבינת שמנת",340],
+  ["חמאת בוטנים",95],["טחינה",90],["חומוס מטבל",45],["שמן זית",120],
+  ["פיצה פרוסה",285],["שוורמה",350],["פלאפל",200],["מרק עוף",45],["שקשוקה",180],
+  ["סלט ירקות",40],["סלט יווני",120],["סלט טונה",180],
+  ["שוקולד",150],["עוגיה",80],["גלידה",100],["פופקורן",80],["חלבה",130],
+  ["מיץ תפוזים",45],["קולה",140],["קולה זירו",1],["מים",0],["קפה הפוך",120],["תה",2]
+];
+
+var LOCAL_DB=[
+  {k:["ביצה","ביצים"],name:"ביצה",m:155,mg:100},
+  {k:["בננה"],name:"בננה",m:89,mg:100},
+  {k:["תפוח"],name:"תפוח",m:52,mg:100},
+  {k:["אורז"],name:"אורז",m:130,mg:100},
+  {k:["פסטה","ספגטי"],name:"פסטה",m:175,mg:140},
+  {k:["לחם"],name:"לחם",m:150,mg:60},
+  {k:["פיתה"],name:"פיתה",m:165,mg:100},
+  {k:["עוף","חזה","שניצל"],name:"חזה עוף",m:165,mg:100},
+  {k:["בשר","המבורגר","קציצ"],name:"בשר בקר",m:295,mg:100},
+  {k:["סלמון"],name:"סלמון",m:206,mg:100},
+  {k:["טונה"],name:"טונה",m:116,mg:100},
+  {k:["גבינה","קוטג"],name:"גבינה לבנה",m:98,mg:100},
+  {k:["יוגורט"],name:"יוגורט",m:118,mg:200},
+  {k:["חלב"],name:"חלב",m:122,mg:200},
+  {k:["אבוקדו"],name:"אבוקדו",m:160,mg:100},
+  {k:["עגבני"],name:"עגבנייה",m:35,mg:200},
+  {k:["פיצה"],name:"פיצה",m:285,mg:100},
+  {k:["שוורמה"],name:"שוורמה",m:350,mg:200},
+  {k:["פלאפל"],name:"פלאפל",m:200,mg:100},
+  {k:["חומוס"],name:"חומוס",m:90,mg:100},
+  {k:["שוקולד"],name:"שוקולד",m:150,mg:27},
+  {k:["קפה"],name:"קפה הפוך",m:120,mg:200},
+  {k:["מרק"],name:"מרק",m:90,mg:400},
+  {k:["סלט"],name:"סלט ירקות",m:40,mg:200}
+];
+
+// STATE
+var uid = null, currentTab = "dash", currentMeal = "b", currentActSel = null;
+var setupPhoto = null, _fmName = "", _fmPer100 = 0;
+
+// STORAGE
+function loadP(u){
+  try { var d=localStorage.getItem("dm_"+u); if(!d||d==="null") return null; return JSON.parse(d); }
+  catch(e){ return null; }
+}
+function saveP(u,d){
+  try { localStorage.setItem("dm_"+u, d ? JSON.stringify(d) : "null"); } catch(e){}
+  if(d) fetch(FB+"/dm/"+u+".json",{method:"PUT",body:JSON.stringify(d)}).catch(function(){});
+  else  fetch(FB+"/dm/"+u+".json",{method:"DELETE"}).catch(function(){});
+}
+function updP(u,patch){
+  var d=loadP(u)||{}, nd={}, k;
+  for(k in d) nd[k]=d[k];
+  for(k in patch) nd[k]=patch[k];
+  saveP(u,nd);
+}
+function fbLoad(u,cb){
+  fetch(FB+"/dm/"+u+".json")
+    .then(function(r){ return r.json(); })
+    .then(function(d){
+      if(d){ try{ localStorage.setItem("dm_"+u,JSON.stringify(d)); }catch(e){} }
+      if(cb) cb();
+    }).catch(function(){ if(cb) cb(); });
+}
+
+// UTILS
+function today(){ return new Date().toISOString().slice(0,10); }
+function calcBMI(w,h){ return (w/Math.pow(h/100,2)).toFixed(1); }
+function bmiInfo(b){
+  var v=parseFloat(b);
+  if(v<18.5) return {l:"תת משקל",c:"#60A5FA"};
+  if(v<25)   return {l:"תקין ✅",c:"#34D399"};
+  if(v<30)   return {l:"עודף משקל",c:"#FBBF24"};
+  return {l:"השמנה",c:"#F87171"};
+}
+function calcTarget(u,p){
+  if(p.calTarget && p.calTarget>0) return p.calTarget;
+  var w=p.weight||60, h=p.height||165, act=parseFloat(p.act||"1.4");
+  var age=UCFG[u].age, g=UCFG[u].gender;
+  var bmr=g==="f"?655+9.6*w+1.8*h-4.7*age:66.5+13.75*w+5*h-6.8*age;
+  var t=Math.round(bmr*act);
+  if(parseFloat(calcBMI(w,h))>=25) t=Math.max(1400,t-250);
+  return t;
+}
+function $(id){ return document.getElementById(id); }
+function showFw(){ var f=$("fw"); f.style.display="flex"; setTimeout(function(){ f.style.display="none"; },3500); }
+function hideAll(){ ["loginScreen","pinScreen","setupScreen","appScreen"].forEach(function(id){ $(id).classList.add("hidden"); }); }
+function safeInt(v){ var n=parseInt(v); return isNaN(n)?0:n; }
+
+// PHOTO RESIZE
+function resizeImage(dataUrl,maxSize,cb){
+  var img=new Image();
+  img.onload=function(){
+    var canvas=document.createElement("canvas");
+    var w=img.width, h=img.height;
+    if(w>h){ if(w>maxSize){ h=Math.round(h*maxSize/w); w=maxSize; } }
+    else    { if(h>maxSize){ w=Math.round(w*maxSize/h); h=maxSize; } }
+    canvas.width=w; canvas.height=h;
+    canvas.getContext("2d").drawImage(img,0,0,w,h);
+    cb(canvas.toDataURL("image/jpeg",0.75));
+  };
+  img.src=dataUrl;
+}
+
+// LOGIN
+function showLogin(){
+  uid=null; hideAll(); $("loginScreen").classList.remove("hidden");
+  var btns=$("userBtns"); btns.innerHTML="";
+  ["diana","meir"].forEach(function(u){
+    var cfg=UCFG[u], p=loadP(u)||{};
+    var btn=document.createElement("button");
+    btn.className="user-btn";
+    btn.style.background=cfg.color;
+    btn.onclick=function(){ selectUser(u); };
+    var av=p.photo
+      ? '<img src="'+p.photo+'" style="width:48px;height:48px;border-radius:50%;object-fit:cover;border:2px solid rgba(255,255,255,0.5);">'
+      : '<span style="font-size:44px">'+cfg.emoji+'</span>';
+    btn.innerHTML=av
+      +'<div style="text-align:right;flex:1">'
+        +'<div style="font-size:18px">'+cfg.name+'</div>'
+        +'<div style="font-size:12px;opacity:0.8">'+(p.pin?"🔒 PIN נדרש":"הגדרה ראשונית")+'</div>'
+      +'</div>'
+      +(p.stars>0?'<span style="font-size:13px;color:#FCD34D">⭐'+p.stars+'</span>':'');
+    btns.appendChild(btn);
+  });
+}
+
+function selectUser(u){
+  uid=u; var p=loadP(u);
+  if(!p||!p.pin){ showSetup(); return; }
+  showPin();
+}
+
+// PIN
+function showPin(){
+  hideAll();
+  var cfg=UCFG[uid];
+  $("pinEmoji").textContent=cfg.emoji;
+  $("pinName").textContent=cfg.name;
+  $("pinErr").style.display="none";
+  ["p0","p1","p2","p3"].forEach(function(id){ $(id).value=""; $(id).style.borderColor="#334155"; });
+  $("pinScreen").classList.remove("hidden");
+  setTimeout(function(){ $("p0").focus(); },100);
+  var ids=["p0","p1","p2","p3"], color=cfg.color;
+  ids.forEach(function(id,i){
+    $(id).oninput=function(e){
+      var v=e.target.value.replace(/\D/g,""); e.target.value=v.slice(-1);
+      e.target.style.borderColor=v?color:"#334155";
+      if(v&&i<3) $(ids[i+1]).focus();
+      var code=ids.map(function(x){ return $(x).value; }).join("");
+      if(code.length===4){
+        var stored=(loadP(uid)||{}).pin||"";
+        if(code===stored){ showApp(); }
+        else{
+          $("pinErr").style.display="block";
+          ids.forEach(function(x){ $(x).value=""; $(x).style.borderColor="#EF4444"; });
+          setTimeout(function(){
+            ids.forEach(function(x){ $(x).style.borderColor="#334155"; });
+            $("pinErr").style.display="none";
+            $("p0").focus();
+          },1000);
+        }
+      }
+    };
+  });
+}
+
+// SETUP
+function showSetup(){
+  hideAll();
+  var cfg=UCFG[uid];
+  $("setupEmoji").textContent=cfg.emoji;
+  $("setupTitle").textContent="הגדרות — "+cfg.name;
+  $("setupBtn").style.background=cfg.color;
+  $("sHeight").value=cfg.defH;
+  $("setupErr").style.display="none";
+  setupPhoto=null;
+  $("photoPreview").innerHTML=cfg.emoji;
+  $("photoPreview").style.fontSize="32px";
+  $("setupScreen").classList.remove("hidden");
+}
+
+function handlePhoto(e){
+  var f=e.target.files[0]; if(!f) return;
+  var r=new FileReader();
+  r.onload=function(ev){
+    resizeImage(ev.target.result,200,function(resized){
+      setupPhoto=resized;
+      $("photoPreview").innerHTML='<img src="'+resized+'" style="width:100%;height:100%;object-fit:cover;border-radius:50%">';
+    });
+  };
+  r.readAsDataURL(f);
+}
+
+function doSetup(){
+  var w=parseFloat($("sWeight").value), pin=$("sPin").value, pin2=$("sPin2").value;
+  if(!w||!$("sHeight").value){ showErrS("חובה להכניס משקל וגובה"); return; }
+  if(pin.length!==4){ showErrS("PIN חייב להיות 4 ספרות"); return; }
+  if(pin!==pin2){ showErrS("קודי PIN לא תואמים"); return; }
+  var calTarget=parseInt($("sCalTarget").value)||null;
+  saveP(uid,{
+    weight:w, height:parseFloat($("sHeight").value)||UCFG[uid].defH,
+    target:parseFloat($("sTarget").value)||null,
+    calTarget:calTarget, pin:pin, photo:setupPhoto,
+    act:$("sAct").value, milestone:w,
+    wlog:[{d:today(),w:w}], entries:[], acts:[], stars:0
+  });
+  showApp();
+}
+function showErrS(m){ var e=$("setupErr"); e.textContent=m; e.style.display="block"; }
+
+// APP
+function showApp(){
+  hideAll(); $("appScreen").classList.remove("hidden");
+  currentTab="dash"; currentMeal="b"; currentActSel=null;
+  document.documentElement.style.setProperty("--uc",UCFG[uid].color);
+  renderHeader(); renderTabs(); renderTab();
+}
+
+function renderHeader(){
+  var p=loadP(uid)||{}, cfg=UCFG[uid], color=cfg.color;
+  var b=p.weight?calcBMI(p.weight,p.height||cfg.defH):null;
+  var burned=(p.acts||[]).filter(function(a){ return a.d===today(); })
+             .reduce(function(s,a){ return s+safeInt(a.burned); },0);
+  var av=p.photo
+    ? '<img src="'+p.photo+'" style="width:38px;height:38px;border-radius:50%;object-fit:cover;">'
+    : '<span style="font-size:26px">'+cfg.emoji+'</span>';
+  $("appHeader").style.background=color+"cc";
+  $("appHeader").innerHTML=
+    '<div style="display:flex;align-items:center;gap:10px">'+av
+    +'<div>'
+      +'<div style="font-weight:800;font-size:16px">'+cfg.name+'</div>'
+      +'<div style="font-size:11px;opacity:0.8">⭐'+(p.stars||0)+' | 🔥'+burned+" קל' | BMI:"+(b||"—")+'</div>'
+    +'</div></div>'
+    +'<button onclick="showLogin()" style="background:rgba(255,255,255,0.15);border:none;border-radius:10px;color:#fff;padding:5px 12px;font-size:13px">יציאה</button>';
+}
+
+function renderTabs(){
+  var color=UCFG[uid].color, bar=$("tabBar"); bar.innerHTML="";
+  [["dash","🏠"],["food","🍽"],["act","🏃"],["weight","⚖️"],["partner","💑"]].forEach(function(item){
+    var b=document.createElement("button");
+    b.className="tab-btn"+(currentTab===item[0]?" active":"");
+    b.style.setProperty("--uc",color);
+    b.textContent=item[1];
+    b.onclick=function(){ currentTab=item[0]; renderTabs(); renderTab(); };
+    bar.appendChild(b);
+  });
+}
+
+function renderTab(){
+  renderHeader();
+  var div=$("tabContent"); div.innerHTML="";
+  if(currentTab==="dash")    renderDash(div);
+  else if(currentTab==="food")    renderFood(div);
+  else if(currentTab==="act")     renderAct(div);
+  else if(currentTab==="weight")  renderWeight(div);
+  else if(currentTab==="partner") renderPartner(div);
+}
+
+// DASH
+function renderDash(div){
+  var p=loadP(uid)||{}, cfg=UCFG[uid], color=cfg.color, td=today();
+  var h=p.height||cfg.defH, b=p.weight?calcBMI(p.weight,h):null, bi=b?bmiInfo(b):null;
+  var tgt=p.weight?calcTarget(uid,p):1800;
+  var ents=(p.entries||[]).filter(function(e){ return e.d===td; });
+  var actsT=(p.acts||[]).filter(function(a){ return a.d===td; });
+  var eaten=ents.reduce(function(s,e){ return s+safeInt(e.cal); },0);
+  var burned=actsT.reduce(function(s,a){ return s+safeInt(a.burned); },0);
+  var bonusCal=actsT.reduce(function(s,a){ return s+safeInt(a.bonusCal); },0);
+  var effTgt=tgt+bonusCal, net=eaten-burned;
+  var pct=effTgt>0?Math.min(100,Math.round((net/effTgt)*100)):0;
+  var gc=net>effTgt?"#EF4444":pct>85?"#FBBF24":color;
+  var CC=2*Math.PI*44, cd=(pct/100)*CC;
+
+  var mealRows=MEALS.map(function(mt){
+    var c=ents.filter(function(e){ return e.meal===mt.id; }).reduce(function(s,e){ return s+safeInt(e.cal); },0);
+    return '<div style="display:flex;justify-content:space-between;padding:5px 0;border-bottom:1px solid #334155;font-size:13px">'
+      +'<span>'+mt.label+'</span>'
+      +'<span style="color:'+(c>0?"#34D399":"#475569")+';font-weight:'+(c>0?700:400)+'">'+(c>0?c+" קל'":"—")+'</span>'
+      +'</div>';
+  }).join("");
+
+  div.innerHTML=
+    '<div class="card">'
+      +'<div style="text-align:center;color:#94A3B8;font-size:13px;margin-bottom:10px">מד קלוריות יומי</div>'
+      +'<div style="display:flex;align-items:center;gap:12px">'
+        +'<div style="position:relative;width:100px;height:100px;flex-shrink:0">'
+          +'<svg width="100" height="100" viewBox="0 0 100 100">'
+            +'<circle cx="50" cy="50" r="44" fill="none" stroke="#334155" stroke-width="10"/>'
+            +'<circle cx="50" cy="50" r="44" fill="none" stroke="'+gc+'" stroke-width="10" stroke-dasharray="'+cd+' '+CC+'" stroke-dashoffset="'+(CC/4)+'" stroke-linecap="round"/>'
+          +'</svg>'
+          +'<div style="position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center">'
+            +'<div style="font-size:18px;font-weight:900;color:'+gc+'">'+net+'</div>'
+            +'<div style="font-size:9px;color:#94A3B8">נטו קל\'</div>'
+          +'</div>'
+        +'</div>'
+        +'<div style="flex:1;display:grid;grid-template-columns:1fr 1fr;gap:7px">'
+          +'<div style="background:#0F172A;border-radius:9px;padding:5px 8px"><div style="color:#64748B;font-size:10px">נצרך</div><div style="font-size:15px;font-weight:800;color:#fff">'+eaten+'</div></div>'
+          +'<div style="background:#0F172A;border-radius:9px;padding:5px 8px"><div style="color:#64748B;font-size:10px">נשרף</div><div style="font-size:15px;font-weight:800;color:#22C55E">'+burned+'</div></div>'
+          +'<div style="background:#0F172A;border-radius:9px;padding:5px 8px"><div style="color:#64748B;font-size:10px">יעד</div><div style="font-size:15px;font-weight:800;color:'+color+'">'+effTgt+'</div></div>'
+          +'<div style="background:#0F172A;border-radius:9px;padding:5px 8px"><div style="color:#64748B;font-size:10px">'+(net>effTgt?"חריגה":"נותר")+'</div><div style="font-size:15px;font-weight:800;color:'+(net>effTgt?"#EF4444":"#34D399")+'">'+(net>effTgt?net-effTgt:effTgt-net)+'</div></div>'
+        +'</div>'
+      +'</div>'
+      +'<div class="prog-bar"><div class="prog-fill" style="width:'+pct+'%;background:'+gc+'"></div></div>'
+    +'</div>'
+    +'<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">'
+      +'<div class="card"><div style="color:#94A3B8;font-size:11px">משקל</div><div style="font-size:26px;font-weight:800;color:'+color+'">'+(p.weight||"—")+'</div><div style="font-size:10px;color:#64748B">ק"ג</div></div>'
+      +'<div class="card"><div style="color:#94A3B8;font-size:11px">BMI</div><div style="font-size:26px;font-weight:800;color:'+(bi?bi.c:"#fff")+'">'+(b||"—")+'</div><div style="font-size:10px;color:'+(bi?bi.c:"#64748B")+'">'+(bi?bi.l:"")+'</div></div>'
+    +'</div>'
+    +(p.target&&p.weight
+      ?'<div class="card">'
+        +'<div style="display:flex;justify-content:space-between;margin-bottom:8px">'
+          +'<span style="color:#94A3B8;font-size:13px">יעד: '+p.target+' ק"ג</span>'
+          +'<span style="color:#FBBF24;font-weight:700">עוד '+Math.max(0,(p.weight-p.target)).toFixed(1)+' ק"ג</span>'
+        +'</div>'
+        +'<div class="prog-bar"><div class="prog-fill" style="width:'+Math.min(100,Math.round(((p.milestone||p.weight)-p.weight)/Math.max(0.1,(p.milestone||p.weight)-p.target)*100))+'%;background:linear-gradient(90deg,'+color+',#EF4444)"></div></div>'
+        +(p.stars>0?'<div style="margin-top:10px;font-size:16px">'+Array(Math.min(p.stars,12)+1).join("⭐")+'</div>'
+          +'<div style="color:#F97316;font-weight:700;font-size:15px;margin-top:4px">'+p.stars+' כוכבים = '+p.stars*3+' ₪</div>':"")
+      +'</div>':""
+    )
+    +'<div class="card"><div style="color:#94A3B8;font-size:12px;margin-bottom:8px">ארוחות היום</div>'+mealRows+'</div>';
+}
+
+// FOOD
+function renderFood(div){
+  var p=loadP(uid)||{}, color=UCFG[uid].color, td=today();
+  var ents=(p.entries||[]).filter(function(e){ return e.d===td; });
+
+  var mealBtns=MEALS.map(function(mt){
+    var c=ents.filter(function(e){ return e.meal===mt.id; }).reduce(function(s,e){ return s+safeInt(e.cal); },0);
+    var sel=currentMeal===mt.id;
+    return '<button onclick="selMeal(\''+mt.id+'\')" class="meal-btn'+(sel?" sel":"")+'" style="'+(sel?"border-color:"+color+";background:"+color+"22":"")+'">'
+      +'<span style="font-weight:'+(sel?700:400)+'">'+mt.label+'</span>'
+      +(c>0?'<span style="background:#34D399;color:#000;border-radius:20px;padding:1px 7px;font-size:11px;font-weight:700">'+c+'</span>':"")
+    +'</button>';
+  }).join("");
+
+  var todayHtml="", total=0;
+  MEALS.forEach(function(mt){
+    var me=ents.filter(function(e){ return e.meal===mt.id; });
+    if(!me.length) return;
+    var mc=me.reduce(function(s,e){ return s+safeInt(e.cal); },0); total+=mc;
+    todayHtml+='<div style="color:'+color+';font-weight:700;font-size:12px;margin-bottom:4px">'+mt.label+" — "+mc+" קל'</div>";
+    me.forEach(function(e){
+      todayHtml+='<div class="entry-row">'
+        +'<span style="font-size:12px;flex:1">'+e.name+'</span>'
+        +'<div style="display:flex;gap:7px;align-items:center">'
+          +'<span style="color:#34D399;font-weight:700;font-size:12px">'+e.cal+'</span>'
+          +'<button onclick="removeFood('+e.id+')" style="background:none;border:none;color:#EF4444;font-size:16px;cursor:pointer">✕</button>'
+        +'</div></div>';
+    });
+    todayHtml+='<div style="margin-bottom:8px"></div>';
+  });
+
+  div.innerHTML=
+    '<div class="card"><div style="color:#94A3B8;font-size:12px;margin-bottom:8px">בחר ארוחה:</div>'+mealBtns+'</div>'
+    +'<div class="card">'
+      +'<div style="font-weight:700;font-size:14px;margin-bottom:6px">🤖 חיפוש AI</div>'
+      +'<div style="color:#94A3B8;font-size:12px;margin-bottom:8px">כתוב כל מאכל בחופשיות</div>'
+      +'<div style="display:flex;gap:8px;margin-bottom:8px">'
+        +'<input id="aiSearch" placeholder="ביצה, פיצה גדולה, שוורמה..." style="flex:1;background:#0F172A;border:1px solid #475569;border-radius:9px;padding:9px 11px;color:#fff;font-size:14px">'
+        +'<button onclick="doAISearch()" style="background:'+color+';border:none;border-radius:9px;padding:9px 14px;color:#fff;font-weight:700;font-size:14px">חפש</button>'
+      +'</div>'
+      +'<div id="aiResult"></div>'
+    +'</div>'
+    +'<div class="card">'
+      +'<div style="color:#94A3B8;font-size:12px;margin-bottom:8px">🔍 רשימה מהירה</div>'
+      +'<input id="foodSearch" oninput="filterFoods()" placeholder="חפש מאכל..." style="width:100%;background:#0F172A;border:1px solid #334155;border-radius:9px;padding:8px 11px;color:#fff;font-size:13px;margin-bottom:8px">'
+      +'<div id="foodList" style="max-height:220px;overflow-y:auto">'+buildFoodList(QFOODS)+'</div>'
+    +'</div>'
+    +(ents.length
+      ?'<div class="card"><div style="color:#94A3B8;font-size:12px;margin-bottom:8px">מה אכלת היום</div>'+todayHtml
+        +'<div style="text-align:left;color:#F97316;font-weight:700;font-size:13px;margin-top:5px">סה"כ: '+total+" קל'</div></div>"
+      :"");
+}
+
+function buildFoodList(list){
+  return list.map(function(f){
+    return '<div class="food-row" onclick="openFoodModal(\''+f[0]+'\','+f[1]+')">'
+      +'<span style="font-size:13px">'+f[0]+'</span>'
+      +'<div style="display:flex;gap:7px;align-items:center">'
+        +'<span style="color:#94A3B8;font-size:11px">ל-100ג\'</span>'
+        +'<span style="color:#34D399;font-weight:700;font-size:12px">'+f[1]+" קל'</span>"
+        +'<span style="color:#22C55E;font-size:16px;font-weight:700">+</span>'
+      +'</div></div>';
+  }).join("");
+}
+
+// FOOD MODAL
+function openFoodModal(name,per100){
+  _fmName=name; _fmPer100=per100;
+  $("fmTitle").textContent=name;
+  $("fmPer100Display").textContent=per100;
+  $("fmSlider").value=100;
+  $("fmAdd").style.background=UCFG[uid].color;
+  $("fmSlider").style.accentColor=UCFG[uid].color;
+  updateFoodModal();
+  $("foodModal").classList.remove("hidden");
+}
+function updateFoodModal(){
+  var g=parseInt($("fmSlider").value);
+  var cal=Math.round(_fmPer100*g/100);
+  $("fmGrams").textContent=g+" ג'";
+  $("fmCal").textContent=cal;
+}
+function confirmFoodModal(){
+  var g=parseInt($("fmSlider").value);
+  var cal=Math.round(_fmPer100*g/100);
+  addFood(_fmName+" ("+g+"ג')",cal);
+  $("foodModal").classList.add("hidden");
+}
+
+function selMeal(id){ currentMeal=id; renderTab(); }
+function filterFoods(){
+  var q=($("foodSearch")||{}).value||"";
+  var fl=$("foodList"); if(!fl) return;
+  fl.innerHTML=buildFoodList(q?QFOODS.filter(function(f){ return f[0].indexOf(q)>=0; }):QFOODS);
+}
+function addFood(name,cal){
+  var p=loadP(uid)||{};
+  updP(uid,{entries:(p.entries||[]).concat([{d:today(),meal:currentMeal,name:name,cal:cal,id:Date.now()}])});
+  renderTab();
+}
+function addFoodKeepAI(name,cal){
+  var p=loadP(uid)||{};
+  updP(uid,{entries:(p.entries||[]).concat([{d:today(),meal:currentMeal,name:name,cal:cal,id:Date.now()}])});
+  var added=$("aiAdded"); if(added) added.style.display="block";
+}
+function removeFood(id){
+  var p=loadP(uid)||{};
+  updP(uid,{entries:(p.entries||[]).filter(function(e){ return e.id!==id; })});
+  renderTab();
+}
+
+// AI SEARCH
+function safeNum(v,fb){ var n=parseInt(v); return (!isNaN(n)&&n>0)?n:fb; }
+
+function aiSearch(text,cb){
+  var url="https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key="+GEMINI_KEY;
+  var prompt='Nutrition expert. Food: "'+text+'". Return ONLY valid JSON, no markdown:\n{"name":"hebrew name","cal_per_100":150,"default_grams":100}';
+  fetch(url,{method:"POST",headers:{"Content-Type":"application/json"},
+    body:JSON.stringify({contents:[{parts:[{text:prompt}]}],generationConfig:{temperature:0,maxOutputTokens:100}})
+  }).then(function(r){ return r.json(); })
+  .then(function(d){
+    var raw=(d.candidates&&d.candidates[0]&&d.candidates[0].content&&d.candidates[0].content.parts[0])?d.candidates[0].content.parts[0].text:"";
+    raw=raw.replace(/```json/gi,"").replace(/```/g,"").trim();
+    var m=raw.match(/\{[\s\S]*?\}/);
+    if(!m) throw new Error("no json");
+    var parsed=JSON.parse(m[0]);
+    cb(null,{
+      name: parsed.name||text,
+      per100: safeNum(parsed.cal_per_100,100),
+      defG:   safeNum(parsed.default_grams,100)
+    });
+  }).catch(function(){
+    var t=text.toLowerCase(), found=null;
+    for(var i=0;i<LOCAL_DB.length;i++){
+      for(var j=0;j<LOCAL_DB[i].k.length;j++){
+        if(t.indexOf(LOCAL_DB[i].k[j])>=0){ found=LOCAL_DB[i]; break; }
+      }
+      if(found) break;
+    }
+    if(found) cb(null,{name:found.name, per100:Math.round(found.m*100/found.mg), defG:found.mg});
+    else      cb(null,{name:text, per100:100, defG:100});
+  });
+}
+
+function doAISearch(){
+  var q=($("aiSearch")||{}).value||""; if(!q.trim()) return;
+  var res=$("aiResult"); if(!res) return;
+  var color=UCFG[uid].color;
+  res.innerHTML='<div style="text-align:center;color:#94A3B8;padding:12px">🔄 מחשב...</div>';
+  aiSearch(q,function(err,r){
+    _fmName=r.name; _fmPer100=r.per100;
+    var defCal=Math.round(r.per100*r.defG/100);
+    res.innerHTML=
+      '<div style="background:#0F172A;border-radius:10px;padding:12px">'
+        +'<div style="font-weight:700;font-size:15px;margin-bottom:10px;text-align:center">'+r.name+'</div>'
+        +'<div style="text-align:center;margin-bottom:10px">'
+          +'<span id="aiCalDisplay" style="font-size:40px;font-weight:900;color:'+color+'">'+defCal+'</span>'
+          +" <span style=\"color:#94A3B8;font-size:14px\">קל'</span>"
+          +'<div style="font-size:11px;color:#64748B;margin-top:2px">לכל 100 גרם: '+r.per100+" קל'</div>"
+        +'</div>'
+        +'<div style="margin-bottom:12px">'
+          +'<div style="display:flex;justify-content:space-between;color:#94A3B8;font-size:11px;margin-bottom:4px">'
+            +"<span>כמות:</span><span id=\"aiGramsDisplay\" style=\"color:#fff;font-weight:700\">"+r.defG+" ג'</span>"
+          +'</div>'
+          +'<input type="range" id="aiSlider" min="10" max="500" value="'+r.defG+'" style="width:100%;accent-color:'+color+';height:6px" oninput="updateAISlider('+r.per100+')">'
+          +"<div style=\"display:flex;justify-content:space-between;color:#475569;font-size:10px;margin-top:2px\"><span>10ג'</span><span>500ג'</span></div>"
+        +'</div>'
+        +'<button onclick="addAIFood()" style="width:100%;background:'+color+';border:none;border-radius:10px;padding:11px;color:#fff;font-weight:700;font-size:14px;cursor:pointer">+ הוסף לארוחה</button>'
+        +'<div id="aiAdded" style="color:#34D399;font-size:13px;text-align:center;margin-top:8px;display:none">✅ נוסף לארוחה!</div>'
+      +'</div>';
+  });
+}
+
+function updateAISlider(per100){
+  var g=parseInt($("aiSlider").value);
+  $("aiGramsDisplay").textContent=g+" ג'";
+  $("aiCalDisplay").textContent=Math.round(per100*g/100);
+}
+function addAIFood(){
+  var g=parseInt(($("aiSlider")||{}).value||100);
+  var cal=Math.round(_fmPer100*g/100);
+  addFoodKeepAI(_fmName+" ("+g+"ג')",cal);
+}
+
+// ACTIVITY
+function renderAct(div){
+  var p=loadP(uid)||{}, color=UCFG[uid].color, td=today();
+  var actsT=(p.acts||[]).filter(function(a){ return a.d===td; });
+  var burned=actsT.reduce(function(s,a){ return s+safeInt(a.burned); },0);
+
+  div.innerHTML=
+    '<div class="card">'
+      +'<div style="font-weight:700;font-size:14px;margin-bottom:10px">🏃 בחר פעילות</div>'
+      +'<div class="act-grid">'+ACTS.map(function(a){
+        var sel=currentActSel&&currentActSel.id===a.id;
+        return '<button onclick="selAct(\''+a.id+'\',\''+a.label+'\')" class="act-btn'+(sel?" sel":"")+'" style="'+(sel?"border-color:"+color+";background:"+color+"22":"")+'">'+a.label+'</button>';
+      }).join("")+'</div>'
+      +'<input id="actText" placeholder="או כתוב חופשי..." style="width:100%;background:#0F172A;border:1px solid #475569;border-radius:9px;padding:9px 11px;color:#fff;font-size:13px;margin-bottom:9px">'
+      +'<div style="display:flex;gap:9px;align-items:center;margin-bottom:12px">'
+        +'<span style="color:#94A3B8;font-size:12px;white-space:nowrap">דקות:</span>'
+        +'<input id="actMin" type="number" value="30" style="width:65px;background:#0F172A;border:1px solid #475569;border-radius:9px;padding:7px 9px;color:#fff;font-size:14px;text-align:center">'
+        +'<button onclick="calcAct()" style="flex:1;background:'+color+';border:none;border-radius:9px;padding:9px;color:#fff;font-weight:700;font-size:13px">חשב קלוריות</button>'
+      +'</div>'
+      +'<div id="actResult"></div>'
+    +'</div>'
+    +(actsT.length
+      ?'<div class="card"><div style="color:#94A3B8;font-size:12px;margin-bottom:7px">פעילויות היום</div>'
+        +actsT.map(function(a){
+          return '<div style="display:flex;justify-content:space-between;align-items:center;padding:7px 0;border-bottom:1px solid #334155">'
+            +'<div><div style="font-size:13px">'+a.name+' ('+a.min+" דק')</div>"
+            +(a.bonusName?'<div style="font-size:11px;color:#F97316">🎁 '+a.bonusName+'</div>':"")
+            +'</div><span style="color:#22C55E;font-weight:700;font-size:13px">-'+a.burned+" קל'</span></div>";
+        }).join("")
+        +"<div style=\"text-align:left;color:#22C55E;font-weight:700;font-size:13px;margin-top:5px\">סה\"כ: "+burned+" קל'</div></div>"
+      :"");
+}
+
+function selAct(id,label){
+  currentActSel=currentActSel&&currentActSel.id===id?null:{id:id,label:label};
+  renderTab();
+}
+function calcAct(){
+  var p=loadP(uid)||{};
+  var text=currentActSel?currentActSel.label:($("actText")?$("actText").value:"");
+  var min=parseInt(($("actMin")||{}).value||30), w=p.weight||60;
+  if(!text.trim()){ alert("בחר פעילות!"); return; }
+  var metMap={walk:3.5,run:8.0,bike:6.0,yoga:3.0,swim:7.0,gym:5.5,danc:5.0,foot:7.0};
+  var met=currentActSel?metMap[currentActSel.id]||5:5;
+  var burned=Math.round((met*w*min)/60), bonusCal=Math.round(burned*0.4);
+  var color=UCFG[uid].color, res=$("actResult"); if(!res) return;
+  res.innerHTML=
+    '<div style="background:#0F172A;border-radius:12px;padding:12px">'
+      +'<div style="font-weight:700;font-size:15px;margin-bottom:8px">'+text+'</div>'
+      +'<div style="display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-bottom:9px">'
+        +'<div style="background:#1E293B;border-radius:9px;padding:9px;text-align:center"><div style="color:#64748B;font-size:10px">נשרפו</div><div style="font-size:22px;font-weight:800;color:#22C55E">'+burned+"</div><div style=\"font-size:10px;color:#64748B\">קל'</div></div>"
+        +'<div style="background:#1E293B;border-radius:9px;padding:9px;text-align:center"><div style="color:#64748B;font-size:10px">בונוס נשנוש</div><div style="font-size:18px;font-weight:800;color:#F97316">+'+bonusCal+'</div></div>'
+      +'</div>'
+      +'<button onclick="saveAct(\''+text.replace(/'/g,"\\'")+"',"+min+","+burned+","+bonusCal+')" style="width:100%;background:linear-gradient(90deg,#22C55E,#16A34A);border:none;border-radius:10px;padding:11px;color:#fff;font-weight:700;font-size:14px;cursor:pointer">✅ שמור + קבל בונוס!</button>'
+    +'</div>';
+}
+function saveAct(name,min,burned,bonusCal){
+  var p=loadP(uid)||{};
+  updP(uid,{acts:(p.acts||[]).concat([{id:Date.now(),d:today(),name:name,min:min,burned:burned,bonusCal:bonusCal,bonusName:"נשנוש בונוס"}])});
+  currentActSel=null; renderTab();
+}
+
+// WEIGHT
+function renderWeight(div){
+  var p=loadP(uid)||{}, cfg=UCFG[uid], color=cfg.color;
+  var h=p.height||cfg.defH, b=p.weight?calcBMI(p.weight,h):null, bi=b?bmiInfo(b):null;
+  var tgt=p.weight?calcTarget(uid,p):1800;
+  var autoTgt=(function(){
+    var tmp={weight:p.weight,height:p.height,act:p.act,calTarget:null};
+    return p.weight?calcTarget(uid,tmp):1800;
+  })();
+  var wlog=(p.wlog||[]).slice().reverse().slice(0,8);
+
+  div.innerHTML=
+    '<div class="card">'
+      +'<div style="color:#94A3B8;font-size:13px;margin-bottom:9px">עדכן משקל היום</div>'
+      +'<div style="display:flex;gap:8px">'
+        +'<input id="wInput" type="number" placeholder="ק&quot;ג" style="flex:1;background:#0F172A;border:1px solid #334155;border-radius:9px;padding:10px 11px;color:#fff;font-size:15px">'
+        +'<button onclick="saveWeight()" style="background:'+color+';border:none;border-radius:9px;padding:10px 16px;color:#fff;font-weight:700;font-size:14px">שמור</button>'
+      +'</div>'
+    +'</div>'
+    +'<div class="card">'
+      +'<div style="color:#94A3B8;font-size:13px;margin-bottom:9px">🎯 יעד קלוריות יומי</div>'
+      +'<div style="display:flex;gap:8px;align-items:center;margin-bottom:7px">'
+        +'<input id="calTgtInput" type="number" value="'+(p.calTarget||"")+'" placeholder="'+autoTgt+' (אוטומטי)" style="flex:1;background:#0F172A;border:1px solid #334155;border-radius:9px;padding:10px 11px;color:#fff;font-size:15px">'
+        +'<button onclick="saveCalTarget()" style="background:'+color+';border:none;border-radius:9px;padding:10px 16px;color:#fff;font-weight:700;font-size:14px">שמור</button>'
+      +'</div>'
+      +'<div style="font-size:12px;color:'+(p.calTarget?"#34D399":"#64748B")+'">'
+        +(p.calTarget?"⚙️ ידני: "+p.calTarget+" קל' | ":"🤖 אוטומטי: "+autoTgt+" קל'")
+      +'</div>'
+      +(p.calTarget?'<button onclick="clearCalTarget()" style="margin-top:8px;background:none;border:1px solid #475569;border-radius:8px;padding:5px 12px;color:#94A3B8;font-size:12px;cursor:pointer">↩ חזור לאוטומטי</button>':"")
+    +'</div>'
+    +(b
+      ?'<div class="card" style="text-align:center;padding:16px">'
+        +'<div style="color:#94A3B8;font-size:12px;margin-bottom:4px">BMI</div>'
+        +'<div style="font-size:52px;font-weight:900;color:'+bi.c+'">'+b+'</div>'
+        +'<div style="font-size:16px;font-weight:700;color:'+bi.c+'">'+bi.l+'</div>'
+        +'<div style="color:#64748B;font-size:12px;margin-top:6px">גובה: '+h+' ס"מ | משקל: '+p.weight+' ק"ג</div>'
+      +'</div>'
+      :""
+    )
+    +(p.stars>0
+      ?'<div class="card" style="background:#1C1917;border:1px solid #F97316;text-align:center">'
+        +'<div style="font-size:22px">'+Array(Math.min(p.stars,15)+1).join("⭐")+'</div>'
+        +'<div style="font-size:18px;font-weight:900;color:#F97316;margin-top:6px">'+p.stars+' כוכבים = <span style="color:#34D399">'+p.stars*3+' ₪</span></div>'
+      +'</div>'
+      :""
+    )
+    +(wlog.length>1
+      ?'<div class="card"><div style="color:#94A3B8;font-size:12px;margin-bottom:7px">היסטוריית משקל</div>'
+        +wlog.map(function(lg,i,arr){
+          var prev=arr[i+1], diff=prev?(lg.w-prev.w).toFixed(1):null;
+          return '<div style="display:flex;justify-content:space-between;align-items:center;padding:6px 0;border-bottom:1px solid #334155">'
+            +'<span style="color:#64748B;font-size:12px">'+lg.d+'</span>'
+            +'<div style="display:flex;gap:7px;align-items:center">'
+            +(diff!==null?'<span style="font-size:11px;color:'+(parseFloat(diff)<0?"#34D399":"#EF4444")+'">'+(parseFloat(diff)<0?"↓":"↑")+Math.abs(diff)+'</span>':"")
+            +'<span style="font-weight:700;color:'+color+';font-size:13px">'+lg.w+' ק"ג</span></div></div>';
+        }).join("")
+      +'</div>'
+      :""
+    );
+}
+
+function saveWeight(){
+  var wn=parseFloat(($("wInput")||{}).value); if(!wn) return;
+  var p=loadP(uid)||{};
+  var prev=p.weight, mil=p.milestone||prev, stars=p.stars||0, newMil=mil;
+  if(prev&&mil&&wn<=mil-1){ stars+=Math.floor(mil-wn)*3; newMil=wn; showFw(); }
+  updP(uid,{weight:wn,stars:stars,milestone:newMil,wlog:(p.wlog||[]).concat([{d:today(),w:wn}])});
+  renderTab();
+}
+function saveCalTarget(){
+  var v=parseInt(($("calTgtInput")||{}).value);
+  if(!v||v<500||v>5000){ alert("הכנס ערך בין 500 ל-5000"); return; }
+  updP(uid,{calTarget:v});
+  renderTab();
+}
+function clearCalTarget(){
+  updP(uid,{calTarget:null});
+  renderTab();
+}
+
+// PARTNER
+function renderPartner(div){
+  var partnerUid=uid==="diana"?"meir":"diana";
+  var pp=loadP(partnerUid)||{}, pc=UCFG[partnerUid], color=pc.color;
+  var td=today(), h=pp.height||pc.defH;
+  var b=pp.weight?calcBMI(pp.weight,h):null, bi=b?bmiInfo(b):null;
+  var tgt=pp.weight?calcTarget(partnerUid,pp):1800;
+  var ents=(pp.entries||[]).filter(function(e){ return e.d===td; });
+  var actsT=(pp.acts||[]).filter(function(a){ return a.d===td; });
+  var eaten=ents.reduce(function(s,e){ return s+safeInt(e.cal); },0);
+  var burned=actsT.reduce(function(s,a){ return s+safeInt(a.burned); },0);
+  var pct=tgt>0?Math.min(100,Math.round(((eaten-burned)/tgt)*100)):0;
+
+  if(!pp.weight){
+    div.innerHTML='<div class="card" style="text-align:center;padding:32px"><div style="font-size:48px">'+pc.emoji+'</div><div style="color:#94A3B8;margin-top:12px">'+pc.name+' עדיין לא הגדיר פרופיל</div></div>';
+    return;
+  }
+
+  var mealRows=MEALS.map(function(mt){
+    var c=ents.filter(function(e){ return e.meal===mt.id; }).reduce(function(s,e){ return s+safeInt(e.cal); },0);
+    return '<div style="display:flex;justify-content:space-between;padding:5px 0;border-bottom:1px solid #334155;font-size:13px">'
+      +'<span>'+mt.label+'</span>'
+      +'<span style="color:'+(c>0?"#34D399":"#475569")+';font-weight:'+(c>0?700:400)+'">'+(c>0?c+" קל'":"—")+'</span>'
+      +'</div>';
+  }).join("");
+
+  div.innerHTML=
+    '<div style="display:flex;align-items:center;gap:12px;margin-bottom:16px">'
+      +(pp.photo?'<img src="'+pp.photo+'" style="width:56px;height:56px;border-radius:50%;object-fit:cover;border:3px solid '+color+'">'
+                :'<span style="font-size:48px">'+pc.emoji+'</span>')
+      +'<div><div style="font-weight:800;font-size:20px;color:'+color+'">'+pc.name+'</div>'
+      +'<div style="font-size:13px;color:#94A3B8">גיל '+pc.age+' | '+h+' ס"מ</div></div>'
+    +'</div>'
+    +'<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:12px">'
+      +[["משקל",pp.weight?pp.weight+'ק"ג':"—"],["יעד",pp.target?pp.target+'ק"ג':"—"],["BMI",b||"—"]].map(function(item,i){
+        return '<div class="card" style="text-align:center;padding:12px">'
+          +'<div style="color:#64748B;font-size:11px">'+item[0]+'</div>'
+          +'<div style="font-weight:800;font-size:16px;color:'+(i===2&&bi?bi.c:"#fff")+'">'+item[1]+'</div>'
+          +(i===2&&bi?'<div style="font-size:10px;color:'+bi.c+'">'+bi.l+'</div>':"")
+        +'</div>';
+      }).join("")
+    +'</div>'
+    +'<div class="card">'
+      +'<div style="display:flex;justify-content:space-between;font-size:13px;margin-bottom:4px">'
+        +"<span style=\"color:#94A3B8\">קל' היום: <b style=\"color:#fff\">"+eaten+'</b> / '+tgt+'</span>'
+        +'<span style="color:'+(pct>100?"#EF4444":"#34D399")+'">'+pct+'%</span>'
+      +'</div>'
+      +'<div class="prog-bar"><div class="prog-fill" style="width:'+pct+'%;background:'+(pct>100?"#EF4444":"#34D399")+'"></div></div>'
+      +"<div style=\"margin-top:8px;font-size:13px;color:#94A3B8\">שרף היום: <b style=\"color:#22C55E\">"+burned+" קל'</b></div>"
+    +'</div>'
+    +(pp.stars>0
+      ?'<div class="card" style="background:#1C1917;border:1px solid #F97316;text-align:center">'
+        +'<div style="font-size:18px">'+Array(Math.min(pp.stars,12)+1).join("⭐")+'</div>'
+        +'<div style="color:#F97316;font-weight:700;font-size:15px;margin-top:4px">'+pp.stars+' כוכבים = '+pp.stars*3+' ₪</div>'
+      +'</div>'
+      :""
+    )
+    +'<div class="card"><div style="color:#94A3B8;font-size:12px;margin-bottom:8px">ארוחות '+pc.name+' היום</div>'+mealRows+'</div>'
+    +'<button onclick="fbLoad(\''+partnerUid+'\',function(){renderTab();})" style="width:100%;background:#334155;border:none;border-radius:12px;padding:12px;color:#fff;font-weight:700;font-size:14px;margin-top:4px;cursor:pointer">🔄 רענן נתונים</button>';
+}
+
+// INIT
+fbLoad("diana",function(){ fbLoad("meir",function(){ showLogin(); }); });
+</script>
+</body>
+</html>
